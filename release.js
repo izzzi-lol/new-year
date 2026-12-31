@@ -5,12 +5,13 @@
   else root.HolidayRelease = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  // Explicit UTC offset: the opening instant is the same in every time zone.
-  const opensAt = '2026-12-31T23:55:00+03:00';
-  const timestamp = Date.parse(opensAt);
-  const label = '31 декабря 2026 · 23:55 МСК';
-  const remaining = now => Math.max(0, timestamp - now);
-  const isOpen = now => now >= timestamp;
+  // No UTC offset: each recipient opens the message at their local 23:55.
+  const opensAt = '2026-12-31T23:55:00';
+  // Recalculate so a time-zone change while the tab is open is respected.
+  const openingTime = () => new Date(opensAt).getTime();
+  const label = '31 декабря 2026 · 23:55 по твоему времени';
+  const remaining = now => Math.max(0, openingTime() - now);
+  const isOpen = now => now >= openingTime();
   function countdown(now) {
     const seconds = Math.ceil(remaining(now) / 1000);
     return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
@@ -37,9 +38,11 @@
     const stamp = value => new Date(value).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
     const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SCIPNET//Personal transmission//RU', 'CALSCALE:GREGORIAN',
       'BEGIN:VEVENT', 'UID:ny2027-' + encodeURIComponent(id) + '@scipnet.local', 'DTSTAMP:' + stamp(now),
-      'DTSTART:' + stamp(timestamp), 'DTEND:' + stamp(timestamp + 5 * 60 * 1000),
+      'SEQUENCE:1',
+      // Floating local dates: the reminder follows the calendar's local zone.
+      'DTSTART:20261231T235500', 'DTEND:20270101T000000',
       'SUMMARY:Открыть личную передачу SCIPNET',
-      'DESCRIPTION:' + escape('Поздравление откроется в 23:55 МСК. Вернись по своей ссылке: ' + url),
+      'DESCRIPTION:' + escape('Поздравление откроется 31 декабря в 23:55 по твоему местному времени. Вернись по своей ссылке: ' + url),
       'URL:' + escape(url), 'BEGIN:VALARM', 'TRIGGER:PT0S', 'ACTION:DISPLAY',
       'DESCRIPTION:Пора открыть личную передачу SCIPNET', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
     // RFC 5545 folds at 75 octets, without splitting a UTF-8 character.
@@ -54,5 +57,5 @@
       return result;
     }).join('\r\n') + '\r\n';
   }
-  return { opensAt, timestamp, label, remaining, isOpen, countdown, storageKey, save, load, clear, calendar };
+  return { opensAt, get timestamp() { return openingTime(); }, label, remaining, isOpen, countdown, storageKey, save, load, clear, calendar };
 });

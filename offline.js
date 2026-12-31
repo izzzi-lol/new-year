@@ -7,7 +7,7 @@
   function status() {
     button.textContent = ready ? (navigator.onLine ? 'ОФЛАЙН ГОТОВ' : 'БЕЗ СЕТИ / КОПИЯ') : 'ОФЛАЙН: ПОДГОТОВКА';
     button.classList.toggle('is-ready', ready);
-    if (ready) detail.textContent = 'Страница и шифротекст сохранены. Интернет для открытия в 23:55 МСК больше не нужен. После принятия ключа он тоже сохраняется в этом браузере.';
+    if (ready) detail.textContent = 'Страница и шифротекст сохранены. Интернет для открытия 31 декабря в 23:55 по твоему местному времени больше не нужен. После принятия ключа он тоже сохраняется в этом браузере.';
   }
   button.addEventListener('click', () => { if (!dialog.open) dialog.showModal(); });
   window.addEventListener('online', status);

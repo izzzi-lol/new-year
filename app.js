@@ -42,9 +42,9 @@
 
   function tick() {
     const now = new Date();
-    $('clock').textContent = now.toLocaleTimeString('ru-RU', { hour12: false, timeZone: 'Europe/Moscow' });
+    $('clock').textContent = now.toLocaleTimeString('ru-RU', { hour12: false });
     $('clock').dateTime = now.toISOString();
-    $('release-badge').textContent = release.isOpen(now.getTime()) ? 'ПЕРЕДАЧА ДОСТУПНА' : 'ОТКРЫТИЕ · 23:55 МСК';
+    $('release-badge').textContent = release.isOpen(now.getTime()) ? 'ПЕРЕДАЧА ДОСТУПНА' : '23:55 · ТВОЁ ВРЕМЯ';
     $('countdown').textContent = release.countdown(now.getTime());
     if (state === 'waiting' && acceptedKey && release.isOpen(now.getTime())) reveal(acceptedKey);
   }
@@ -210,7 +210,7 @@
     $('waiting').hidden = false;
     $('hint-text').hidden = true;
     $('hint-button').setAttribute('aria-expanded', 'false');
-    $('message-status').textContent = 'КЛЮЧ ПРИНЯТ / ОЖИДАНИЕ 23:55 МСК';
+    $('message-status').textContent = 'КЛЮЧ ПРИНЯТ / ОЖИДАНИЕ 23:55';
     tick();
   }
 
@@ -229,7 +229,7 @@
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(href), 1000);
-    $('waiting-help').textContent = 'Открой файл календаря и сохрани событие с напоминанием на 23:55 МСК.';
+    $('waiting-help').textContent = 'Открой файл календаря и сохрани напоминание на 23:55 по местному времени. Если добавлял старое на московское время — замени его.';
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   window.addEventListener('pageshow', tick);

@@ -1,6 +1,6 @@
 'use strict';
 // Updated by the local authoring tools when public files change.
-const REVISION = '5eae8b738c76d9e4bc63';
+const REVISION = 'bc4ca21bccb1652bd60f';
 const PREFIX = 'scipnet-holiday:' + self.registration.scope + ':';
 const CACHE = PREFIX + REVISION;
 const FILES = [
@@ -13,11 +13,13 @@ const FILES = [
 const absolute = file => new URL(file, self.registration.scope).href;
 const urls = new Set(FILES.map(absolute));
 const index = absolute('./index.html');
-async function hasLegacyStorageVersion() {
+async function needsClientRefresh() {
   const names = await caches.keys();
   for (const name of names.filter(name => name.startsWith(PREFIX) && name !== CACHE)) {
     const previous = await (await caches.open(name)).match(absolute('./identity.js'));
     if (previous && (await previous.text()).includes("'scipnet-holiday-userId'")) return true;
+    const schedule = await (await caches.open(name)).match(absolute('./release.js'));
+    if (schedule && (await schedule.text()).includes("'2026-12-31T23:55:00+03:00'")) return true;
   }
   return false;
 }
@@ -26,14 +28,14 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     await cache.addAll(FILES.map(file => new Request(absolute(file), { cache: 'reload' })));
-    // One-time recovery: replace the old storage namespace even in open tabs.
+    // One-time recovery: replace the old namespace or Moscow-time schedule.
     // Later updates retain the usual activation-after-closing behaviour.
-    if (await hasLegacyStorageVersion()) await self.skipWaiting();
+    if (await needsClientRefresh()) await self.skipWaiting();
   })());
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    const reset = await hasLegacyStorageVersion();
+    const reset = await needsClientRefresh();
     const names = await caches.keys();
     await Promise.all(names.filter(name => name.startsWith(PREFIX) && name !== CACHE).map(name => caches.delete(name)));
     await self.clients.claim();
