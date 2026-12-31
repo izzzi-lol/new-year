@@ -1,6 +1,6 @@
 'use strict';
 // Updated by the local authoring tools when public files change.
-const REVISION = 'e08479b9d0eb64adff13';
+const REVISION = 'd1886aceaae3bd957393';
 const PREFIX = 'scipnet-holiday:' + self.registration.scope + ':';
 const CACHE = PREFIX + REVISION;
 const FILES = [
@@ -13,16 +13,38 @@ const FILES = [
 const absolute = file => new URL(file, self.registration.scope).href;
 const urls = new Set(FILES.map(absolute));
 const index = absolute('./index.html');
+async function hasLegacyStorageVersion() {
+  const names = await caches.keys();
+  for (const name of names.filter(name => name.startsWith(PREFIX) && name !== CACHE)) {
+    const previous = await (await caches.open(name)).match(absolute('./identity.js'));
+    if (previous && (await previous.text()).includes("'scipnet-holiday-userId'")) return true;
+  }
+  return false;
+}
 self.addEventListener('install', event => {
   // Installation succeeds only when the complete version is available.
-  // Updates activate after the old tabs close, so files cannot mix versions.
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(file => new Request(absolute(file), { cache: 'reload' })))));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(FILES.map(file => new Request(absolute(file), { cache: 'reload' })));
+    // One-time recovery: replace the old storage namespace even in open tabs.
+    // Later updates retain the usual activation-after-closing behaviour.
+    if (await hasLegacyStorageVersion()) await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
+    const reset = await hasLegacyStorageVersion();
     const names = await caches.keys();
     await Promise.all(names.filter(name => name.startsWith(PREFIX) && name !== CACHE).map(name => caches.delete(name)));
     await self.clients.claim();
+    if (reset) {
+      const tabs = await self.clients.matchAll({ type: 'window' });
+      const scope = new URL(self.registration.scope);
+      await Promise.allSettled(tabs.filter(tab => {
+        const url = new URL(tab.url);
+        return url.origin === scope.origin && url.pathname.startsWith(scope.pathname);
+      }).map(tab => tab.navigate(tab.url)));
+    }
   })());
 });
 self.addEventListener('fetch', event => {

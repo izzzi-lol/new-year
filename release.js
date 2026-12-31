@@ -16,7 +16,7 @@
     return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
       .map(value => String(value).padStart(2, '0')).join(':');
   }
-  const storageKey = id => 'scipnet-holiday-accepted:' + id;
+  const storageKey = id => 'scipnet-holiday-v2-accepted:' + id;
   const fingerprint = recipient => JSON.stringify([recipient.keyCheck, recipient.encrypted]);
   function save(storage, id, recipient, key) {
     try {

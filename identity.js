@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  const storageKey = 'scipnet-holiday-userId';
+  const storageKey = 'scipnet-holiday-v2-userId';
   function resolve(requestedId, storedId, knownIds) {
     const known = id => typeof id === 'string' && knownIds.includes(id);
     if (storedId !== null) {
