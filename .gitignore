@@ -1,0 +1,8 @@
+*.private.json
+*.private.js
+private/
+authoring/
+scipnet-new-year-authoring/
+.env
+.env.*
+*.zip

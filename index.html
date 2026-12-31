@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#030805">
+  <meta name="description" content="Личная новогодняя передача SCIPNET. Ключ — одно слово.">
+  <title>SCIPNET // Личная передача</title>
+  <link rel="icon" href="assets/sigil.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/scipnet-window.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="cipher.js" defer></script>
+  <script src="verifier.js" defer></script>
+  <script src="recipients.js" defer></script>
+  <script src="identity.js" defer></script>
+  <script src="release.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="window-shell.js" defer></script>
+  <script src="offline.js" defer></script>
+</head>
+<body>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <div class="crt" aria-hidden="true"></div>
+  <main class="lyoko-window active" id="message-window" aria-labelledby="window-title">
+    <header class="lyoko-titlebar">
+      <h1 class="lyoko-title" id="window-title">SCIPNET <span class="title-separator">//</span> <span id="filename">PERSONAL_MESSAGE.ENC</span></h1>
+      <span class="title-year">PROTOCOL / NY-2027</span>
+      <div class="window-actions"><button class="lyoko-btn resize" id="window-collapse" type="button" aria-label="Свернуть содержимое окна" aria-expanded="true" title="Свернуть">▼</button><button class="lyoko-btn maximize" id="window-maximize" type="button" aria-label="Развернуть окно" aria-pressed="false" title="Развернуть">⊞</button><button class="lyoko-btn close" id="window-close" type="button" aria-label="Закрыть окно" title="Закрыть">✕</button></div>
+    </header>
+    <div class="document-meta">
+      <span>ПОЛУЧАТЕЛЬ: <strong id="recipient-name">—</strong></span>
+      <span class="sender-meta">ОТПРАВИТЕЛЬ: <strong id="sender-name">—</strong></span>
+      <span class="protocol-meta">VIGENÈRE / RU-33</span>
+      <span class="channel-status" id="channel-status">ЛИЧНЫЙ КАНАЛ</span>
+      <button class="effects-button" id="effects-toggle" type="button" aria-label="Визуальные эффекты" aria-pressed="true" title="Переключить эффекты"><span class="effects-led" aria-hidden="true"></span>CRT</button>
+    </div>
+    <div class="window-body">
+      <section class="message-pane" aria-labelledby="message-title">
+        <div class="message-heading"><h2 id="message-title">01 / ЗАШИФРОВАННОЕ ПОСЛАНИЕ</h2><span class="release-badge" id="release-badge"></span><span class="message-count" id="message-size">—</span></div>
+        <div class="message-scroll lyoko-content" id="message-scroll" tabindex="0" aria-label="Текст послания">
+          <div class="cipher-wrap" id="cipher-wrap"><div class="line-numbers" id="line-numbers" aria-hidden="true"></div><p class="cipher-text" id="cipher-text" aria-label="Зашифрованное поздравление"></p></div>
+          <article class="letter" id="letter" hidden tabindex="-1" aria-labelledby="letter-title"><div class="letter-stamp">ПЕРЕДАЧА РАСШИФРОВАНА. ЛИЧНО. С ТЕПЛОМ.</div><h2 id="letter-title"></h2><div id="letter-body"></div><div class="signature"><span aria-hidden="true">—</span><span id="signature"></span><span class="signature-star" aria-hidden="true">✳</span></div></article>
+          <div class="notice-view" id="notice-view" hidden><img src="assets/sigil.svg" width="68" height="68" alt=""><span class="notice-code" id="notice-code"></span><h2 id="notice-title"></h2><p id="notice-copy"></p></div>
+        </div>
+        <div class="decrypt-progress" id="decrypt-progress" hidden><span id="decrypt-label">РАСШИФРОВКА / 0%</span><div class="progress-track"><span id="decrypt-fill"></span></div></div>
+      </section>
+      <section class="key-dock" aria-label="Ключ к посланию">
+        <div id="challenge">
+          <div class="question-block"><h2>КЛЮЧ — ОТВЕТ НА ВОПРОС</h2><p id="question"></p></div>
+          <form id="key-form" novalidate><label class="sr-only" for="key-input">Твой ключ</label><div class="entry-row"><div class="input-wrap"><span aria-hidden="true">&gt;</span><input id="key-input" name="key" type="text" placeholder="Ключ доступа…" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="64" aria-describedby="key-help feedback" required></div><button class="primary-button" id="submit-key" type="submit"><span id="submit-label">Открыть</span><span aria-hidden="true">↵</span></button></div><p class="key-help" id="key-help">Одно слово. Регистр и «ё/е» не важны.</p><p class="feedback" id="feedback" role="status" aria-live="polite"></p></form>
+          <button class="hint-button" id="hint-button" type="button" aria-expanded="false" aria-controls="hint-text"><span aria-hidden="true">✳</span> Подсказка</button>
+          <p class="help-popover" id="hint-text" role="note" data-label="SCIPNET // ПОДСКАЗКА" hidden></p>
+        </div>
+        <div class="waiting-dock" id="waiting" hidden>
+          <div class="waiting-copy"><h2>КЛЮЧ ПРИНЯТ. ЖДЁМ НАЧАЛА ПЕРЕДАЧИ.</h2><p id="release-date"></p><p id="waiting-help" role="status"></p></div>
+          <div class="waiting-timer"><span>ДО ОТКРЫТИЯ</span><strong id="countdown" aria-label="До открытия послания">00:00:00</strong></div>
+          <div class="waiting-actions"><button class="secondary-button" id="calendar" type="button">В календарь <span aria-hidden="true">↗</span></button><button class="text-button" id="change-key" type="button">Ввести заново</button></div>
+        </div>
+        <div class="success-dock" id="success" hidden><span class="success-mark" aria-hidden="true">✓</span><div><h2>АДРЕСАТ НАЙДЕН. ТЕПЛО ДОСТАВЛЕНО.</h2><p>Пусть хорошего в новом году будет больше.</p></div><button class="secondary-button" id="replay" type="button">Прочитать заново <span aria-hidden="true">↻</span></button></div>
+        <div class="notice-dock" id="notice-dock" hidden><p id="notice-action-copy"></p><a class="primary-button" id="return-link" hidden>К своему посланию <span aria-hidden="true">↗</span></a><button class="secondary-button" id="retry" type="button" hidden>Попробовать ещё раз <span aria-hidden="true">↻</span></button></div>
+      </section>
+    </div>
+    <footer class="lyoko-statusbar"><span class="status-main"><span class="square-dot" aria-hidden="true"></span><span id="message-status">ОЖИДАНИЕ КЛЮЧА</span></span><button class="offline-status" id="offline-status" type="button" aria-haspopup="dialog">ОФЛАЙН: ПОДГОТОВКА</button><time id="clock" aria-label="Время в Москве">00:00:00</time></footer>
+  </main>
+  <button class="restore-launcher" id="window-restore" type="button" hidden><img src="assets/sigil.svg" alt="" width="38" height="38"><span>Открыть личную передачу<small>SCIPNET // NY-2027</small></span><span aria-hidden="true">↗</span></button>
+  <dialog class="offline-dialog" id="offline-info" aria-labelledby="offline-title"><h2 id="offline-title">SCIPNET // ЛОКАЛЬНАЯ КОПИЯ</h2><p id="offline-detail" role="status">Готовим страницу для работы без интернета…</p><p>Сохрани эту ссылку в закладки. Открывай её в том же браузере. Пока его данные сохранены, послание доступно без сети.</p><form method="dialog"><button class="secondary-button" autofocus>Понятно</button></form></dialog>
+  <noscript><div class="noscript">Для этого поздравления нужен JavaScript. Включи его и обнови страницу.</div></noscript>
+</body>
+</html>
