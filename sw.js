@@ -1,6 +1,6 @@
 'use strict';
 // Updated by the local authoring tools when public files change.
-const REVISION = 'ea43173f9952f172dc94';
+const REVISION = 'b9192fbe1da0118cada3';
 const PREFIX = 'scipnet-holiday:' + self.registration.scope + ':';
 const CACHE = PREFIX + REVISION;
 const FILES = [
